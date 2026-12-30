@@ -366,7 +366,6 @@ h1, h2, h3, h4, h5, h6, .font-display {
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Mobile Nav Drawer Dropdown */
 .mobile-nav-drawer {
   display: none;
   max-height: 0;
@@ -2187,3 +2186,267 @@ h1, h2, h3, h4, h5, h6, .font-display {
     padding: 1rem;
   }
 }
+
+/* ========================================================
+   Footer Quick Links, Titik 3 Button & Mobile Nav Styles
+   ======================================================== */
+.footer-quick-links {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #2b160e;
+  color: var(--color-cream-text);
+  border: 1px solid var(--color-biscuit-border);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-md);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.footer-link-chip:hover,
+.footer-link-chip:active {
+  background: var(--bg-chocolate-hover);
+  border-color: var(--color-caramel);
+  color: var(--color-caramel-light);
+  transform: translateY(-1px);
+}
+
+.footer-dots-btn {
+  background: #78350f;
+  border-color: var(--color-caramel);
+  color: #fef3c7;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.footer-dots-btn:hover,
+.footer-dots-btn:active {
+  background: #92400e;
+  color: white;
+}
+
+.dots-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.footer-dots-mini-btn {
+  background: #2b160e;
+  border: 1.5px solid var(--color-caramel);
+  color: var(--color-caramel-light);
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: all 0.15s ease;
+}
+
+.footer-dots-mini-btn:hover,
+.footer-dots-mini-btn:active {
+  background: #78350f;
+  color: white;
+}
+
+.btn-back-to-top {
+  background: transparent;
+  border: none;
+  color: #fbbf24;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  transition: color 0.15s ease;
+}
+
+.btn-back-to-top:hover {
+  color: #fef08a;
+  text-decoration: underline;
+}
+
+/* Dots Menu Modal Options */
+.dots-grid-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dots-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: #fbf7f2;
+  border: 1px solid #ebd9c8;
+  border-radius: var(--radius-lg);
+  color: #1c1917;
+  text-decoration: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all 0.15s ease;
+}
+
+.dots-menu-item:hover,
+.dots-menu-item:active {
+  background: #fdf2e9;
+  border-color: #d97706;
+  transform: translateX(3px);
+}
+
+.dots-menu-item.wa {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.dots-menu-item.wa:hover {
+  background: #d1fae5;
+  border-color: #059669;
+}
+
+.dots-menu-item .d-icon {
+  font-size: 1.35rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+}
+
+.dots-menu-item div {
+  flex: 1;
+  min-width: 0;
+}
+
+.dots-menu-item strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #1c1917;
+  font-weight: 800;
+}
+
+.dots-menu-item small {
+  display: block;
+  font-size: 0.72rem;
+  color: #78716c;
+  margin-top: 0.1rem;
+}
+
+.dots-menu-item .d-arrow {
+  font-weight: 800;
+  color: #d97706;
+  font-size: 1rem;
+}
+
+/* Mobile Fixed Bottom Nav Bar (Android & Mobile <= 640px) */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(28, 14, 8, 0.98);
+    backdrop-filter: blur(12px);
+    border-top: 1.5px solid var(--color-biscuit-border);
+    padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    z-index: 150;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .nav-bottom-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    color: var(--color-cream-muted);
+    text-decoration: none;
+    font-size: 0.65rem;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.3rem 0.45rem;
+    border-radius: var(--radius-md);
+    position: relative;
+    min-width: 54px;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .nav-bottom-item:active,
+  .nav-bottom-item.active {
+    color: var(--color-caramel-light);
+    transform: scale(0.95);
+  }
+
+  .nav-bottom-item .nb-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .nav-bottom-item.highlight {
+    color: var(--color-caramel-light);
+  }
+
+  .nav-bottom-badge {
+    position: absolute;
+    top: 1px;
+    right: 6px;
+    background: #dc2626;
+    color: white;
+    font-size: 0.58rem;
+    font-weight: 900;
+    padding: 0.1rem 0.35rem;
+    border-radius: 999px;
+    line-height: 1;
+    border: 1px solid #1e0d07;
+  }
+
+  /* Padding offset on Android so bottom bar does not block footer */
+  .footer {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .mobile-sticky-bar {
+    bottom: calc(4.3rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .toast {
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+

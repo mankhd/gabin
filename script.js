@@ -1,10 +1,10 @@
 /**
  * GabinPKU – Gabin Ice Cream Panam Pekanbaru
- * 17 Varian Menu (Tanpa Nomor 15) • Semua Rp 10.000
+ * 20 Varian Menu • Mulai Rp 10.000
  * Buka Setiap Hari: 08.00 – 21.00 WIB
  */
 
-// 1. Data 17 Varian Gabin Ice Cream
+// 1. Data 20 Varian Gabin Ice Cream
 const PRODUCTS = [
   {
     id: 'gabin-01',
@@ -189,11 +189,31 @@ const PRODUCTS = [
     cat: '',
     catLabel: '',
     desc: 'Gabin renyah dengan isian es krim mint yang lembut dan creamy, dipadukan dengan cokelat.',
-    price: 0,
-    priceText: 'SOON',
-    isComingSoon: true,
-    tag: 'SOON',
-    img: 'assets/images/regenerated_image_1794149109031.jpg'
+    price: 13000,
+    tag: '',
+    img: 'assets/images/regenerated_image_1798650068415.png'
+  },
+  {
+    id: 'gabin-19',
+    no: 'No. 19',
+    name: 'Gabin Bubble Gum',
+    cat: '',
+    catLabel: '',
+    desc: 'Gabin renyah dengan isian es krim bubble gum yang manis, lembut, dan menyegarkan.',
+    price: 13000,
+    tag: '',
+    img: 'assets/images/regenerated_image_1798650398751.png'
+  },
+  {
+    id: 'gabin-20',
+    no: 'No. 20',
+    name: 'Gabin Salted Caramel',
+    cat: '',
+    catLabel: '',
+    desc: 'Gabin renyah dengan isian es krim salted caramel yang lembut, creamy, dan gurih manis.',
+    price: 14000,
+    tag: '',
+    img: 'assets/images/regenerated_image_1798650403761.png'
   }
 ];
 
@@ -216,14 +236,21 @@ const STORE_INFO = {
   hours: '08.00 – 21.00 WIB (Buka Setiap Hari)'
 };
 
-// 3. State Keranjang - Dimulai dari 0 untuk perangkat baru
+// 3. State Keranjang - Dimulai dari 0 untuk perangkat baru & sinkron dengan PRODUCTS terbaru
 let cart = [];
 try {
   const saved = localStorage.getItem('gabinpku_cart_v3');
   if (saved) {
     const parsed = JSON.parse(saved);
     if (Array.isArray(parsed)) {
-      cart = parsed;
+      cart = parsed
+        .map(item => {
+          const latest = PRODUCTS.find(p => p.id === item.id);
+          const qty = Number(item.qty) || 0;
+          if (!latest || latest.isComingSoon || latest.price <= 0 || qty <= 0) return null;
+          return { ...latest, qty };
+        })
+        .filter(Boolean);
     }
   }
 } catch (e) {
@@ -242,7 +269,17 @@ window.toggleCoolerBag = function(checked) {
 
 // Format Rupiah
 function formatRupiah(amount) {
-  return 'Rp ' + amount.toLocaleString('id-ID');
+  return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+}
+
+// Escape HTML untuk mencegah XSS / markup rusak pada pencarian
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Simpan Keranjang
@@ -276,8 +313,8 @@ function renderProductGrid() {
       <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: #fffdfa; border-radius: 1.5rem; border: 2px dashed #d97706; color: #1c1917;">
         <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔍</div>
         <h3 style="font-size: 1.15rem; color: #78350f; font-weight: 800;">Varian Tidak Ditemukan</h3>
-        <p style="font-size: 0.85rem; color: #78716c; margin-top: 0.25rem;">Tidak ada varian yang cocok dengan kata kunci "${searchQuery}".</p>
-        <button type="button" class="btn-card-add" style="margin-top: 1rem;" onclick="resetFilters()">Lihat Semua 18 Varian</button>
+        <p style="font-size: 0.85rem; color: #78716c; margin-top: 0.25rem;">Tidak ada varian yang cocok dengan kata kunci "${escapeHtml(searchQuery)}".</p>
+        <button type="button" class="btn-card-add" style="margin-top: 1rem;" onclick="resetFilters()">Lihat Semua 20 Varian</button>
       </div>
     `;
     return;
@@ -289,7 +326,7 @@ function renderProductGrid() {
     const inCartClass = qtyInCart > 0 ? 'in-cart' : '';
 
     return `
-      <div class="product-card ${inCartClass}" onclick="handleCardClick('${p.id}', event)">
+      <div class="product-card ${inCartClass}" data-id="${p.id}" data-category="${p.cat || ''}" onclick="handleCardClick('${p.id}', event)">
         <div>
           <div class="card-top">
             <span class="card-no">${p.no}</span>
@@ -297,7 +334,7 @@ function renderProductGrid() {
           </div>
 
           <div class="card-thumb-wrap">
-            <img src="${p.img}" alt="${p.no} ${p.name}" onerror="handleImgError(this)" loading="lazy">
+            <img src="${p.img}" alt="${p.no} ${p.name}" onerror="handleImgError(this)">
             ${qtyInCart > 0 ? `<span class="card-cart-qty-badge">${qtyInCart} di keranjang</span>` : ''}
           </div>
 
@@ -334,25 +371,35 @@ function renderProductGrid() {
   }).join('');
 }
 
-// Fallback Gambar cerdas jika gagal muat (mendukung offline, file://, dan static server)
+// Fallback Gambar cerdas jika gagal muat (mendukung offline, file://, dist/, dan static server)
 function handleImgError(img) {
-  img.onerror = null;
   const currentSrc = img.getAttribute('src') || img.src || '';
   const filename = currentSrc.split('/').pop().split('?')[0];
+  const fallbackList = filename
+    ? [
+        './assets/images/' + filename,
+        'assets/images/' + filename,
+        './assets/aistudio/' + filename,
+        'assets/aistudio/' + filename,
+        'src/assets/images/' + filename
+      ]
+    : [];
 
-  if (filename && !img.dataset.triedRelative) {
-    img.dataset.triedRelative = 'true';
-    img.src = 'assets/images/' + filename;
+  let step = parseInt(img.dataset.fallbackStep || '0', 10);
+  while (step < fallbackList.length && fallbackList[step] === currentSrc) {
+    step += 1;
+  }
+
+  if (step < fallbackList.length) {
+    img.dataset.fallbackStep = String(step + 1);
     img.onerror = function() {
-      img.onerror = function() {
-        img.onerror = null;
-        img.src = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'%3E%3Crect width='400' height='260' fill='%2348271a'/%3E%3Ctext x='50%25' y='45%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='46'%3E🍦%3C/text%3E%3Ctext x='50%25' y='68%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='16' fill='%23fbbf24'%3EGabin Ice Cream Panam%3C/text%3E%3C/svg%3E";
-      };
-      img.src = './assets/images/' + filename;
+      handleImgError(img);
     };
+    img.src = fallbackList[step];
     return;
   }
 
+  img.onerror = null;
   img.src = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'%3E%3Crect width='400' height='260' fill='%2348271a'/%3E%3Ctext x='50%25' y='45%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='46'%3E🍦%3C/text%3E%3Ctext x='50%25' y='68%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='16' fill='%23fbbf24'%3EGabin Ice Cream Panam%3C/text%3E%3C/svg%3E";
 }
 
@@ -432,11 +479,17 @@ function updateCartUI() {
   const packagingCost = isFreePackaging ? 0 : (coolerBagSelected ? 3000 : 0);
   const totalPrice = subtotal + packagingCost;
 
-  // Badge navbar
+  // Badge navbar & bottom nav
   const badge = document.getElementById('cart-badge');
   if (badge) {
     badge.innerText = totalQty;
     badge.style.display = totalQty > 0 ? 'flex' : 'none';
+  }
+
+  const bottomBadge = document.getElementById('cart-bottom-badge');
+  if (bottomBadge) {
+    bottomBadge.innerText = totalQty;
+    bottomBadge.style.display = totalQty > 0 ? 'block' : 'none';
   }
 
   // Summary navbar
@@ -515,9 +568,9 @@ function updateCartUI() {
         <div class="cart-empty-state">
           <div class="cart-empty-icon">🛒</div>
           <h4>Keranjang Masih Kosong</h4>
-          <p>Mulai belanja dengan memilih dari 18 varian Gabin Ice Cream lezat seharga Rp 10.000!</p>
+          <p>Mulai belanja dengan memilih dari 20 varian Gabin Ice Cream lezat mulai dari Rp 10.000!</p>
           <button type="button" class="btn-card-add" onclick="toggleCart(false)">
-            Lihat 18 Varian Menu
+            Lihat 20 Varian Menu
           </button>
         </div>
       `;
@@ -616,10 +669,38 @@ function toggleMobileNav(force) {
   }
 }
 
+// Menu Opsi Titik 3 Footer & Android
+function toggleFooterMenu(show) {
+  const modal = document.getElementById('footer-dots-modal');
+  const overlay = document.getElementById('main-overlay');
+  if (!modal || !overlay) return;
+
+  const shouldOpen = show !== undefined ? show : !modal.classList.contains('show');
+  if (shouldOpen) {
+    overlay.classList.add('show');
+    modal.classList.add('show');
+  } else {
+    modal.classList.remove('show');
+    overlay.classList.remove('show');
+  }
+}
+
+// Scroll to Top yang halus dan responsif di Android/Touch
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (document.documentElement) {
+    document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (document.body) {
+    document.body.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 function closeAllModals() {
   toggleCart(false);
   toggleStoreInfo(false);
   toggleMobileNav(false);
+  toggleFooterMenu(false);
 }
 
 // Close on Escape key
@@ -681,12 +762,32 @@ function checkoutWhatsApp() {
   window.open(waUrl, '_blank', 'noopener,noreferrer');
 }
 
-// 11. Salin Alamat Toko
+// 11. Salin Alamat Toko (mendukung http/https & file://)
 function copyStoreAddress() {
   const fullText = STORE_INFO.address + ' (' + STORE_INFO.landmark + ')';
-  navigator.clipboard.writeText(fullText).then(() => {
-    showToast('📍 Alamat gerai Panam berhasil disalin!');
-  });
+  const fallbackCopy = () => {
+    const temp = document.createElement('textarea');
+    temp.value = fullText;
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    document.body.appendChild(temp);
+    temp.select();
+    try {
+      document.execCommand('copy');
+      showToast('📍 Alamat gerai Panam berhasil disalin!');
+    } catch (e) {
+      showToast('📍 Alamat: ' + fullText);
+    }
+    document.body.removeChild(temp);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(fullText).then(() => {
+      showToast('📍 Alamat gerai Panam berhasil disalin!');
+    }).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
 }
 
 function alertPending(name) {
@@ -754,4 +855,7 @@ window.setCategory = setCategory;
 window.handleSearch = handleSearch;
 window.resetFilters = resetFilters;
 window.handleImgError = handleImgError;
+window.toggleFooterMenu = toggleFooterMenu;
+window.toggleMobileNav = toggleMobileNav;
+window.scrollToTop = scrollToTop;
 
